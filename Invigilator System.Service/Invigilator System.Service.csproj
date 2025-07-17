@@ -1,0 +1,15 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>Invigilator_System.Service</RootNamespace>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Invigilator System.DataAccess\Invigilator System.DataAccess.csproj" />
+    <ProjectReference Include="..\Invigilator System.Domain\Invigilator System.Domain.csproj" />
+  </ItemGroup>
+
+</Project>
