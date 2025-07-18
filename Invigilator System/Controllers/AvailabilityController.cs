@@ -14,7 +14,7 @@ namespace Invigilator_System.Controllers
         {
             var userId = HttpContext.Session.GetInt32("UserId");
             var availableDates = _context.Availabilities
-                .Where(a => a.UserId == userId).ToList();
+                .Where(a => a.InvigilatorId == userId).ToList();
             return View(availableDates);
         }
 
@@ -28,7 +28,7 @@ namespace Invigilator_System.Controllers
             {
                 _context.Availabilities.Add(new Availability
                 {
-                    UserId = userId.Value,
+                    InvigilatorId = userId.Value,
                     AvailableDate = date
                 });
             }

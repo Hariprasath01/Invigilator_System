@@ -9,7 +9,7 @@ namespace Invigilator_System.Domain.Interface
 {
     public interface IAllocationService
     {
-        Task GenerateDraftAsync(DateTime weekStart);
+        //Task GenerateDraftAsync(DateTime weekStart);
         Task ApproveAllocationAsync(int allocationId);
         Task PublishAllocationAsync(int allocationId);
         Task<List<Allocation>> GetAllocationsForInvigilatorAsync(int invigilatorId);

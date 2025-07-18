@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Invigilator_System.DataAccess.Migrations
 {
     /// <inheritdoc />
-    public partial class okayfine : Migration
+    public partial class world : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -71,7 +71,9 @@ namespace Invigilator_System.DataAccess.Migrations
                     UserId = table.Column<int>(type: "int", nullable: false),
                     AvailableDate = table.Column<DateTime>(type: "datetime2", nullable: false),
                     Day = table.Column<int>(type: "int", nullable: false),
-                    InvigilatorId = table.Column<int>(type: "int", nullable: false)
+                    InvigilatorId = table.Column<int>(type: "int", nullable: false),
+                    Status = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    SubmittedDate = table.Column<DateTime>(type: "datetime2", nullable: true)
                 },
                 constraints: table =>
                 {

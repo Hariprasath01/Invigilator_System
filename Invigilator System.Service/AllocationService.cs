@@ -55,35 +55,35 @@ namespace Invigilator_System.Service
                 .OrderBy(a => a.Date)
                 .ToListAsync();
         }
-        public async Task GenerateDraftAsync(DateTime weekStart)
-        {
-            var invigilators = await _context.Invigilators.Include(i => i.Availabilities).ToListAsync();
-            var venues = await _context.Venues.Where(v => v.IsActive).ToListAsync();
+        //public async Task GenerateDraftAsync(DateTime weekStart)
+        //{
+        //    var invigilators = await _context.Invigilators.Include(i => i.Availabilities).ToListAsync();
+        //    var venues = await _context.Venues.Where(v => v.IsActive).ToListAsync();
 
-            var allocations = new List<Allocation>();
-            foreach (var venue in venues)
-            {
-                var day = weekStart.DayOfWeek;
-                var invigilator = invigilators.FirstOrDefault(i =>
-                    i.Availabilities.Any(a => a.Day== day) &&
-                    !_context.Allocations.Any(al => al.InvigilatorId == i.Id && al.Date == weekStart));
+        //    var allocations = new List<Allocation>();
+        //    foreach (var venue in venues)
+        //    {
+        //        var day = weekStart.DayOfWeek;
+        //        var invigilator = invigilators.FirstOrDefault(i =>
+        //            i.Availabilities.Any(a => a.Day== day) &&
+        //            !_context.Allocations.Any(al => al.InvigilatorId == i.Id && al.Date == weekStart));
 
-                if (invigilator != null)
-                {
-                    allocations.Add(new Allocation
-                    {
-                        InvigilatorId = invigilator.Id,
-                        VenueId = venue.Id,
-                        Date = weekStart,
-                        Status = AllocationStatus.Draft
-                    });
-                }
+        //        if (invigilator != null)
+        //        {
+        //            allocations.Add(new Allocation
+        //            {
+        //                InvigilatorId = invigilator.Id,
+        //                VenueId = venue.Id,
+        //                Date = weekStart,
+        //                Status = AllocationStatus.Draft
+        //            });
+        //        }
 
-                weekStart = weekStart.AddDays(1); // Next day
-            }
+        //        weekStart = weekStart.AddDays(1); // Next day
+        //    }
 
-            _context.Allocations.AddRange(allocations);
-            await _context.SaveChangesAsync();
-        }
+        //    _context.Allocations.AddRange(allocations);
+        //    await _context.SaveChangesAsync();
+        //}
     }
 }

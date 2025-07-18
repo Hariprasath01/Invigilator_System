@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Invigilator_System.Controllers
 {
+    [AuthorizeAdmin]
     public class AllocationController : Controller
     {
         private readonly IAllocationService _allocationService;
@@ -18,12 +19,12 @@ namespace Invigilator_System.Controllers
         }
 
 
-        public async Task<IActionResult> GenerateDraft()
-        {
-            var startOfWeek = DateTime.Today.AddDays(-(int)DateTime.Today.DayOfWeek + 1); // Monday
-            await _allocationService.GenerateDraftAsync(startOfWeek);
-            return RedirectToAction("Index");
-        }
+        //public async Task<IActionResult> GenerateDraft()
+        //{
+        //    var startOfWeek = DateTime.Today.AddDays(-(int)DateTime.Today.DayOfWeek + 1); // Monday
+        //    await _allocationService.GenerateDraftAsync(startOfWeek);
+        //    return RedirectToAction("Index");
+        //}
 
         public async Task<IActionResult> Publish(int id)
         {

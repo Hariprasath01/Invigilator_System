@@ -318,15 +318,15 @@ document.addEventListener('DOMContentLoaded', function () {
     //    });
     //}
 
-    const logoutLink = document.getElementById('logout-link');
-    if (logoutLink) {
-        logoutLink.addEventListener('click', function (e) {
-            e.preventDefault();
-            if (confirm('Are you sure you want to logout?')) {
-                alert('Logout functionality would be implemented here');
-            }
-        });
-    }
+    //const logoutLink = document.getElementById('logout-link');
+    //if (logoutLink) {
+    //    logoutLink.addEventListener('click', function (e) {
+    //        e.preventDefault();
+    //        if (confirm('Are you sure you want to logout?')) {
+    //            alert('Logout functionality would be implemented here');
+    //        }
+    //    });
+    //}
 
     // === Demo Button Actions ===
     document.querySelectorAll('.btn').forEach(button => {

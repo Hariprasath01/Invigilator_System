@@ -20,6 +20,7 @@ namespace Invigilator_System.Controllers
         // POST: /Account/Login
 
         // POST: /Account/Login
+
         [HttpPost]
         public IActionResult Login(LoginViewModel model)
         {
@@ -29,33 +30,61 @@ namespace Invigilator_System.Controllers
                 return View(model);
             }
 
-            // 1. Check in Users table (Admin login)
+            // Admin Login
             var user = _context.Users.FirstOrDefault(u => u.Email == model.Email);
             if (user != null && BCrypt.Net.BCrypt.Verify(model.Password, user.PasswordHash))
             {
                 HttpContext.Session.SetInt32("UserId", user.Id);
                 HttpContext.Session.SetString("Role", "Admin");
+                HttpContext.Session.SetString("Email", user.Email); // ✅ Required for redirection
                 return RedirectToAction("Index", "Allocation"); // Admin dashboard
             }
 
-            // 2. Check in Invigilator table (Invigilator login)
+            // Invigilator Login
             var invigilator = _context.Invigilators.FirstOrDefault(i => i.Email == model.Email);
-            if (invigilator != null)
+            if (invigilator != null && BCrypt.Net.BCrypt.Verify(model.Password, invigilator.PasswordHash))
             {
-                // You must store a hashed password for invigilators in DB.
-                // Let's assume you added `PasswordHash` column to Invigilator table
-
-                if (BCrypt.Net.BCrypt.Verify(model.Password, invigilator.PasswordHash))
-                {
-                    HttpContext.Session.SetInt32("UserId", invigilator.Id);
-                    HttpContext.Session.SetString("Role", "Invigilator");
-                    return RedirectToAction("Dashboard", "Invigilator"); // ✅ Redirect to invigilator dashboard
-                }
+                HttpContext.Session.SetInt32("UserId", invigilator.Id);
+                HttpContext.Session.SetString("Role", "Invigilator");
+                HttpContext.Session.SetString("Email", invigilator.Email); // ✅
+                return RedirectToAction("Dashboard", "Invigilator"); // Invigilator dashboard
             }
 
             ViewBag.Error = "Invalid email or password.";
             return View(model);
         }
+
+        //[HttpPost]
+        //public IActionResult Login(LoginViewModel model)
+        //{
+        //    if (!ModelState.IsValid)
+        //    {
+        //        ViewBag.Error = "Please enter email and password.";
+        //        return View(model);
+        //    }
+
+        //    // 1. Check in Users table (Admin login)
+        //    var user = _context.Users.FirstOrDefault(u => u.Email == model.Email);
+        //    if (user != null && BCrypt.Net.BCrypt.Verify(model.Password, user.PasswordHash))
+        //    {
+        //        HttpContext.Session.SetInt32("UserId", user.Id);
+        //        HttpContext.Session.SetString("Role", "Admin");
+        //        return RedirectToAction("Index", "Allocation"); // Admin dashboard
+        //    }
+
+        //    // 2. Check in Invigilator table (Invigilator login)
+        //    // Then: Check if this is an Invigilator
+        //    var invigilator = _context.Invigilators.FirstOrDefault(i => i.Email == model.Email);
+        //    if (invigilator != null && BCrypt.Net.BCrypt.Verify(model.Password, invigilator.PasswordHash))
+        //    {
+        //        HttpContext.Session.SetInt32("UserId", invigilator.Id);
+        //        HttpContext.Session.SetString("Role", "Invigilator");
+        //        return RedirectToAction("Dashboard", "Invigilator"); // ✅ Invigilator dashboard
+        //    }
+
+        //    ViewBag.Error = "Invalid email or password.";
+        //    return View(model);
+        //}
 
 
 

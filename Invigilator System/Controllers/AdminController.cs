@@ -1,6 +1,5 @@
 ﻿using Invigilator_System.DataAccess;
 using Invigilator_System.Domain.Model;
-using Invigilator_System.Filters; // Replace with your actual namespace
 using Invigilator_System.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -8,10 +7,11 @@ using System;
 
 namespace Invigilator_System.Controllers
 {
-    
+    [AuthorizeAdmin]
     public class AdminController : Controller
     {
         private readonly ApplicationDbContext _context;
+       
         public AdminController(ApplicationDbContext context)
         {
             _context = context;
@@ -72,7 +72,10 @@ namespace Invigilator_System.Controllers
 
         [HttpPost]
         public IActionResult CreateInvigilator(CreateInvigilatorViewModel model)
+           
         {
+            ModelState.Remove("Status");
+            ModelState.Remove("SubmittedDate");
             if (ModelState.IsValid)
             {
                 // Check if email already exists in Invigilator table

@@ -1,4 +1,4 @@
-﻿@{
+﻿@* @{
     ViewBag.Title = "Invigilator Dashboard";
 }
 
@@ -32,4 +32,68 @@ else
             <li>@item.ExamName - @item.ExamDate.ToShortDateString()</li>
         }
     </ul>
+} *@
+
+
+@model Invigilator_System.ViewModels.CreateInvigilatorViewModel
+
+@{
+    ViewData["Title"] = "Invigilator Dashboard";
 }
+
+<h2>Welcome, @Model.FullName (@Model.Email)</h2>
+
+<hr />
+
+<h3>Submit Your Availability</h3>
+@* <form asp-action="SubmitAvailability" method="post">
+    <div>
+        <label>Select Available Days:</label><br />
+        @foreach (var day in Enum.GetNames(typeof(DayOfWeek)))
+        {
+            <input type="checkbox" name="SelectedDays" value="@day" /> @day <br />
+        }
+    </div>
+    <input type="hidden" name="Email" value="@Model.Email" />
+    <button type="submit">Submit Availability</button>
+</form> *@
+<form method="post" asp-action="SubmitAvailability">
+    @Html.AntiForgeryToken()
+    <h4>Select Available Days:</h4>
+    <div>
+        @foreach (var day in new[] { "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday" })
+        {
+            <label>
+                <input type="checkbox" name="AvailableDays" value="@day" /> @day
+            </label>
+        
+            <br />
+        }
+    </div>
+    <button type="submit">Submit Availability</button>
+</form>
+
+<hr />
+
+<h4>Status</h4>
+<p><strong>Submitted On:</strong> @(Model.SubmittedDate?.ToString("dd MMM yyyy, hh:mm tt") ?? "Not yet submitted")</p>
+<p><strong>Approval Status:</strong> @Model.Status</p>
+
+<hr />
+
+@if ((bool)(ViewBag.ShowStatusCard ?? false))
+{
+    <hr />
+    <h3>Your Submission Status</h3>
+    <div class="card" style="border: 1px solid #ccc; padding: 16px; margin-top: 16px; border-radius: 8px; width: 300px;">
+        <h4>@Model.FullName</h4>
+        <p><strong>Email:</strong> @Model.Email</p>
+        <p><strong>Status:</strong> 
+            <span style="color:@(Model.Status == "Approved" ? "green" : "orange")">@Model.Status</span>
+        </p>
+        <p><strong>Submitted On:</strong> 
+            @(Model.SubmittedDate?.ToString("dd MMM yyyy, hh:mm tt") ?? "Not yet submitted")
+        </p>
+    </div>
+}
+
