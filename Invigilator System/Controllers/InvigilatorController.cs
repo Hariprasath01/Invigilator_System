@@ -15,41 +15,41 @@ namespace Invigilator_System.Controllers
         {
             _context = context;
         }
-        //[HttpPost]
-        //[ValidateAntiForgeryToken]
-        //public IActionResult SubmitAvailability(List<string> AvailableDays)
-        //{
-        //    var email = HttpContext.Session.GetString("Email");
-        //    if (string.IsNullOrEmpty(email))
-        //        return RedirectToAction("Login", "Account");
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult SubmitAvailability(List<string> AvailableDays)
+        {
+            var email = HttpContext.Session.GetString("Email");
+            if (string.IsNullOrEmpty(email))
+                return RedirectToAction("Login", "Account");
 
-        //    var invigilator = _context.Invigilators.FirstOrDefault(i => i.Email == email);
-        //    if (invigilator == null)
-        //        return RedirectToAction("Login", "Account");
+            var invigilator = _context.Invigilators.FirstOrDefault(i => i.Email == email);
+            if (invigilator == null)
+                return RedirectToAction("Login", "Account");
 
-        //    // Clear old availability if you want
-        //    var existing = _context.Availabilities.Where(a => a.InvigilatorId == invigilator.Id);
-        //    _context.Availabilities.RemoveRange(existing);
+            // Clear old availability if you want
+            var existing = _context.Availabilities.Where(a => a.InvigilatorId == invigilator.Id);
+            _context.Availabilities.RemoveRange(existing);
 
-        //    // Save new availability
-        //    foreach (var day in AvailableDays)
-        //    {
-        //        _context.Availabilities.Add(new Availability
-        //        {
-        //            InvigilatorId = invigilator.Id,
-        //            Day = Enum.Parse<DayOfWeek>(day), // ✅ Fix: convert string to enum
-        //            SubmittedDate = DateTime.Now,
-        //            Status = "Pending"
-        //        });
-        //    }
+            // Save new availability
+            foreach (var day in AvailableDays)
+            {
+                _context.Availabilities.Add(new Availability
+                {
+                    InvigilatorId = invigilator.Id,
+                    Day = Enum.Parse<DayOfWeek>(day), // ✅ Fix: convert string to enum
+                    SubmittedDate = DateTime.Now,
+                    Status = "Pending"
+                });
+            }
 
-        //    _context.SaveChanges();
-        //    // ✅ This tells the view to show the card after submission
-        //    TempData["ShowStatusCard"] = true;
-        //    return RedirectToAction("Dashboard");
-        //}
+            _context.SaveChanges();
+            // ✅ This tells the view to show the card after submission
+            TempData["ShowStatusCard"] = true;
+            return RedirectToAction("Dashboard");
+        }
 
-        [HttpGet]
+
         //public IActionResult Dashboard()
         //{
         //    var email = HttpContext.Session.GetString("Email");
@@ -76,71 +76,98 @@ namespace Invigilator_System.Controllers
 
         //    return View(model);
         //}
-
-        public async Task<IActionResult> Dashboard()
+        [HttpGet]
+        public IActionResult Dashboard()
         {
-            var userId = HttpContext.Session.GetInt32("UserId");
-            if (userId == null)
+            if (HttpContext.Session.GetString("Role") != "Invigilator")
                 return RedirectToAction("Login", "Account");
 
-            var invigilator = await _context.Invigilators.FindAsync(userId);
+            var email = HttpContext.Session.GetString("Email");
+            if (string.IsNullOrEmpty(email))
+                return RedirectToAction("Login", "Account");
+
+            var invigilator = _context.Invigilators
+                .Include(i => i.Availabilities)
+                .FirstOrDefault(i => i.Email == email);
+
             if (invigilator == null)
                 return RedirectToAction("Login", "Account");
 
-            var availabilities = await _context.Availabilities
-                .Where(a => a.InvigilatorId == userId)
-                .Select(a => a.Day.ToString())
-                .ToListAsync();
-
-            var latest = await _context.Availabilities
-                .Where(a => a.InvigilatorId == userId)
+            var latest = invigilator.Availabilities
                 .OrderByDescending(a => a.SubmittedDate)
-                .FirstOrDefaultAsync();
+                .FirstOrDefault();
 
             var viewModel = new CreateInvigilatorViewModel
             {
                 FullName = invigilator.FullName,
                 Email = invigilator.Email,
-                AvailableDays = availabilities,
                 SubmittedDate = latest?.SubmittedDate,
-                Status = latest?.Status
+                Status = latest?.Status ?? "Pending"
             };
 
-            ViewBag.ShowStatusCard = availabilities.Any();
+            ViewBag.ShowStatusCard = true;
             return View(viewModel);
         }
 
 
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> SubmitAvailability(List<string> AvailableDays)
-        {
-            var invigilatorId = HttpContext.Session.GetInt32("UserId");
-            if (invigilatorId == null || AvailableDays == null || !AvailableDays.Any())
-                return RedirectToAction("Dashboard");
+        //recent
+        //public IActionResult Dashboard()
+        //{
 
-            // Remove previous entries (optional depending on business logic)
-            var existing = _context.Availabilities.Where(a => a.InvigilatorId == invigilatorId);
+        //    if (HttpContext.Session.GetString("Role") != "Invigilator")
+        //    {
+        //        return RedirectToAction("Login", "Account");
+        //    }
+        //    var email = HttpContext.Session.GetString("Email");
+        //    if (string.IsNullOrEmpty(email))
+        //        return RedirectToAction("Login", "Account");
+
+        //    var invigilator = _context.Invigilators
+        //        .Include(i => i.Availabilities)
+        //        .FirstOrDefault(i => i.Email == email);
+
+        //    if (invigilator == null)
+        //        return RedirectToAction("Login", "Account");
+        //    // or show error
+        //    var availabilities = _context.Availabilities
+        //        .Where(a => a.InvigilatorId == invigilator.Id)
+        //        .OrderBy(a => a.Day)
+        //        .ToList();
+        //    var viewModel = new CreateInvigilatorViewModel
+        //    {
+        //        FullName = invigilator.FullName,
+        //        Email = invigilator.Email,
+        //        SubmittedDate = invigilator.Availabilities.FirstOrDefault()?.SubmittedDate,
+        //        Status = invigilator.Availabilities.FirstOrDefault()?.Status ?? "Pending"
+        //    };
+        //    ViewBag.ShowStatusCard = TempData["ShowStatusCard"] ?? false;
+
+
+        //    return View(viewModel);
+        //}
+
+        [HttpPost]
+        public IActionResult SetAvailability(DateTime[] dates)
+        {
+            var userId = HttpContext.Session.GetInt32("UserId");
+            if (userId == null) return RedirectToAction("Login", "Account");
+
+            // Clear existing availability to avoid duplicates (optional)
+            var existing = _context.Availabilities.Where(a => a.InvigilatorId == userId);
             _context.Availabilities.RemoveRange(existing);
 
-            foreach (var day in AvailableDays)
+            foreach (var date in dates)
             {
                 _context.Availabilities.Add(new Availability
                 {
-                    InvigilatorId = invigilatorId.Value,
-                    Day = Enum.Parse<DayOfWeek>(day),
-                    SubmittedDate = DateTime.Now,
-                    Status = "Pending"
+                    InvigilatorId = userId.Value,
+                    AvailableDate = date
                 });
             }
 
-            await _context.SaveChangesAsync();
-            TempData["ShowStatusCard"] = true;
-
-            return RedirectToAction("Dashboard");
+            _context.SaveChanges();
+            return RedirectToAction("Availability");
         }
-
-
         public IActionResult MyAllocations()
         {
             var userId = HttpContext.Session.GetInt32("UserId");

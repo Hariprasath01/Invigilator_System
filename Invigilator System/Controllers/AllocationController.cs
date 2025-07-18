@@ -19,24 +19,111 @@ namespace Invigilator_System.Controllers
 
 
         }
+        //[HttpPost]
+        //public async Task<IActionResult> ApproveAvailability(int invigilatorId)
+        //{
+        //    var availabilities = await _context.Availabilities
+        //        .Where(a => a.InvigilatorId == invigilatorId)
+        //        .ToListAsync();
+
+        //    foreach (var availability in availabilities)
+        //    {
+        //        availability.Status = "Approved";
+        //    }
+
+        //    await _context.SaveChangesAsync();
+
+        //    return RedirectToAction("Index");
+        //}
+
+
+        //[HttpPost]
+        //public async Task<IActionResult> CancelAvailability(int invigilatorId)
+        //{
+        //    var availabilities = await _context.Availabilities
+        //        .Where(a => a.InvigilatorId == invigilatorId)
+        //        .ToListAsync();
+
+        //    foreach (var availability in availabilities)
+        //    {
+        //        availability.Status = "Pending";
+        //    }
+
+        //    await _context.SaveChangesAsync();
+
+        //    return RedirectToAction("Index");
+        //}
+        [HttpPost]
+        public async Task<IActionResult> ApproveAvailability(int id)
+        {
+            var availability = await _context.Availabilities.FindAsync(id);
+            if (availability != null)
+            {
+                availability.Status = "Approved";
+                await _context.SaveChangesAsync();
+            }
+            return RedirectToAction("Index");
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> CancelAvailability(int id)
+        {
+            var availability = await _context.Availabilities.FindAsync(id);
+            if (availability != null)
+            {
+                availability.Status = "Pending";
+                await _context.SaveChangesAsync();
+            }
+            return RedirectToAction("Index");
+        }
+
+
+
+        [HttpPost]
+        public async Task<IActionResult> UpdateAvailabilityStatus(int invigilatorId, string status)
+        {
+            var availabilities = await _context.Availabilities
+                .Where(a => a.InvigilatorId == invigilatorId)
+                .ToListAsync();
+
+            if (availabilities.Any())
+            {
+                foreach (var availability in availabilities)
+                {
+                    availability.Status = status; // Either "Approved" or "Pending"
+                }
+
+                await _context.SaveChangesAsync();
+            }
+
+            return RedirectToAction("Index");
+        }
+
+
         public async Task<IActionResult> Index()
         {
-            var role = HttpContext.Session.GetString("Role");
-            if (role != "Admin")
+            if (HttpContext.Session.GetString("Role") != "Admin")
                 return RedirectToAction("Login", "Account");
 
-            var invigilatorCards = await _context.Invigilators
-                .Include(i => i.Availabilities)
-                .Where(i => i.Availabilities.Any()) // Only those who submitted
-                .Select(i => new AdminInvigilatorCardViewModel
-                {
-                    FullName = i.FullName,
-                    Email = i.Email,
-                    Status = i.Availabilities.OrderByDescending(a => a.SubmittedDate).First().Status,
-                    AvailableDays = i.Availabilities.Select(a => a.Day.ToString()).ToList()
-                }).ToListAsync();
+            var availabilityGroups = await _context.Availabilities
+                .Include(a => a.Invigilator)
+                .GroupBy(a => a.InvigilatorId)
+                .ToListAsync();
 
-            return View(invigilatorCards); // Create view with cards
+            var model = availabilityGroups.Select(group =>
+            {
+                var first = group.First();
+                return new AdminInvigilatorCardViewModel
+                {
+                    AvailabilityId = first.Id,
+                    FullName = first.Invigilator.FullName,
+                    Email = first.Invigilator.Email,
+                    AvailableDays = group.Select(g => g.Day.ToString()).ToList(),
+                    Status = first.Status
+                };
+            }).ToList();
+
+            return View(model);
         }
 
 

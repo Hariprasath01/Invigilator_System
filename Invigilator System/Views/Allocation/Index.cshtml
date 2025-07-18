@@ -323,25 +323,30 @@
                     @foreach (var invigilator in Model)
                     {
                         <div class="invigilator-card">
-                            <div class="invigilator-header">
-                                <h3 class="invigilator-name">@invigilator.FullName</h3>
-                                <span class="status-badge status-active">@invigilator.Status</span>
-                            </div>
-                            <div class="invigilator-contact">
-                                <div class="contact-item">@invigilator.Email</div>
-                            </div>
-                            <div class="availability">
-                                <h4>Availability:</h4>
-                                <div class="availability-days">
-                                    @foreach (var day in invigilator.AvailableDays)
-                                    {
-                                        <span class="day-badge">@day.Substring(0, 3)</span>
-                                    }
-                                </div>
-                            </div>
-                            <button class="btn btn-secondary">Edit Details</button>
+                            <h3>@invigilator.FullName</h3>
+                            <p>@invigilator.Email</p>
+                            <p>Status: <strong>@invigilator.Status</strong></p>
+
+                            <h4>Days:</h4>
+                            <ul>
+                                @foreach (var day in invigilator.AvailableDays)
+                                {
+                                    <li>@day</li>
+                                }
+                            </ul>
+
+                            <form asp-action="ApproveAvailability" method="post">
+                                <input type="hidden" name="id" value="@invigilator.AvailabilityId" />
+                                <button type="submit" class="btn btn-success">Approve</button>
+                            </form>
+
+                            <form asp-action="CancelAvailability" method="post">
+                                <input type="hidden" name="id" value="@invigilator.AvailabilityId" />
+                                <button type="submit" class="btn btn-danger">Cancel</button>
+                            </form>
                         </div>
                     }
+
                 </div>
             </div>
 
@@ -622,6 +627,83 @@
 
                     </div>
         <script src="~/js/site.js" asp-append-version="true"></script>
+        <style>
+            .invigilator-card {
+                background-color: #ffffff;
+                border: 1px solid #e0e0e0;
+                border-radius: 12px;
+                padding: 20px;
+                margin: 20px 0;
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+                transition: box-shadow 0.3s ease;
+            }
+
+                .invigilator-card:hover {
+                    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+                }
+
+                .invigilator-card h3 {
+                    margin-bottom: 5px;
+                    color: #2c3e50;
+                    font-weight: 600;
+                }
+
+                .invigilator-card p {
+                    margin: 4px 0;
+                    color: #555;
+                }
+
+                .invigilator-card ul {
+                    list-style: none;
+                    padding-left: 0;
+                    display: flex;
+                    flex-wrap: wrap;
+                    gap: 8px;
+                    margin-top: 10px;
+                }
+
+                    .invigilator-card ul li {
+                        background-color: #f0f0f0;
+                        padding: 6px 12px;
+                        border-radius: 6px;
+                        font-size: 14px;
+                        color: #333;
+                    }
+
+                .invigilator-card form {
+                    display: inline-block;
+                    margin-right: 10px;
+                    margin-top: 12px;
+                }
+
+            .btn {
+                padding: 8px 16px;
+                border-radius: 6px;
+                font-weight: 500;
+                font-size: 14px;
+                border: none;
+                cursor: pointer;
+                transition: background-color 0.2s ease;
+            }
+
+            .btn-success {
+                background-color: #28a745;
+                color: white;
+            }
+
+                .btn-success:hover {
+                    background-color: #218838;
+                }
+
+            .btn-danger {
+                background-color: #dc3545;
+                color: white;
+            }
+
+                .btn-danger:hover {
+                    background-color: #c82333;
+                }
+        </style>
 
 </body>
 </html>

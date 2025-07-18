@@ -83,17 +83,18 @@ else
 
 @if ((bool)(ViewBag.ShowStatusCard ?? false))
 {
-    <hr />
-    <h3>Your Submission Status</h3>
-    <div class="card" style="border: 1px solid #ccc; padding: 16px; margin-top: 16px; border-radius: 8px; width: 300px;">
+    <div class="card" style="border: 1px solid #ccc; padding: 16px; margin-top: 16px;">
         <h4>@Model.FullName</h4>
         <p><strong>Email:</strong> @Model.Email</p>
-        <p><strong>Status:</strong> 
-            <span style="color:@(Model.Status == "Approved" ? "green" : "orange")">@Model.Status</span>
+        <p><strong>Status:</strong>
+            <span style="color:@(Model.Status == "Approved" ? "green" : (Model.Status == "Pending" ? "orange" : "red"))">
+                @Model.Status
+            </span>
         </p>
         <p><strong>Submitted On:</strong> 
             @(Model.SubmittedDate?.ToString("dd MMM yyyy, hh:mm tt") ?? "Not yet submitted")
         </p>
     </div>
 }
+
 
