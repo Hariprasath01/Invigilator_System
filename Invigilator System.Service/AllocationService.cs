@@ -27,7 +27,7 @@ namespace Invigilator_System.Service
             if (allocation.Status != AllocationStatus.Draft)
                 throw new Exception("Only draft allocations can be approved");
 
-            allocation.Status = AllocationStatus.Approved;
+            allocation.Status =AllocationStatus.Approved;
             _context.Allocations.Update(allocation);
             await _context.SaveChangesAsync();
         }
@@ -65,7 +65,7 @@ namespace Invigilator_System.Service
             {
                 var day = weekStart.DayOfWeek;
                 var invigilator = invigilators.FirstOrDefault(i =>
-                    i.Availabilities.Any(a => a.Day == day) &&
+                    i.Availabilities.Any(a => a.Day== day) &&
                     !_context.Allocations.Any(al => al.InvigilatorId == i.Id && al.Date == weekStart));
 
                 if (invigilator != null)

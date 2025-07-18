@@ -36,6 +36,9 @@ namespace Invigilator_System.DataAccess.Migrations
                     b.Property<int>("InvigilatorId")
                         .HasColumnType("int");
 
+                    b.Property<int?>("InvigilatorId1")
+                        .HasColumnType("int");
+
                     b.Property<int>("Status")
                         .HasColumnType("int");
 
@@ -45,6 +48,8 @@ namespace Invigilator_System.DataAccess.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("InvigilatorId");
+
+                    b.HasIndex("InvigilatorId1");
 
                     b.HasIndex("VenueId");
 
@@ -59,15 +64,23 @@ namespace Invigilator_System.DataAccess.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<DateTime>("AvailableDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<int>("Day")
                         .HasColumnType("int");
 
                     b.Property<int>("InvigilatorId")
                         .HasColumnType("int");
 
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
                     b.HasIndex("InvigilatorId");
+
+                    b.HasIndex("UserId");
 
                     b.ToTable("Availabilities");
                 });
@@ -90,14 +103,58 @@ namespace Invigilator_System.DataAccess.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("PasswordHash")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Phone")
                         .IsRequired()
                         .HasMaxLength(15)
                         .HasColumnType("nvarchar(15)");
 
+                    b.Property<string>("Position")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.HasKey("Id");
 
                     b.ToTable("Invigilators");
+                });
+
+            modelBuilder.Entity("Invigilator_System.Domain.Model.User", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FullName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("InvigilatorId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("PasswordHash")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Position")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Users");
                 });
 
             modelBuilder.Entity("Invigilator_System.Domain.Model.Venue", b =>
@@ -141,6 +198,10 @@ namespace Invigilator_System.DataAccess.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Invigilator_System.Domain.Model.Invigilator", null)
+                        .WithMany("Allocations")
+                        .HasForeignKey("InvigilatorId1");
+
                     b.HasOne("Invigilator_System.Domain.Model.Venue", "Venue")
                         .WithMany()
                         .HasForeignKey("VenueId")
@@ -160,10 +221,23 @@ namespace Invigilator_System.DataAccess.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("Invigilator_System.Domain.Model.User", null)
+                        .WithMany("Availabilities")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.Navigation("Invigilator");
                 });
 
             modelBuilder.Entity("Invigilator_System.Domain.Model.Invigilator", b =>
+                {
+                    b.Navigation("Allocations");
+
+                    b.Navigation("Availabilities");
+                });
+
+            modelBuilder.Entity("Invigilator_System.Domain.Model.User", b =>
                 {
                     b.Navigation("Availabilities");
                 });

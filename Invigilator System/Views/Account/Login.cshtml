@@ -1,0 +1,29 @@
+﻿@model Invigilator_System.Domain.Model.LoginViewModel
+
+<h2>Login</h2>
+
+<form asp-action="Login" method="post">
+    <div>
+        <label asp-for="Email">Email</label>
+        <input asp-for="Email" class="form-control" />
+    </div>
+    <div>
+        <label asp-for="Password">Password</label>
+        <input asp-for="Password" type="password" class="form-control" />
+    </div>
+
+    @* Optional: if you want to let user choose role manually *@
+    @* <div>
+        <label asp-for="Role">Login As</label>
+        <select asp-for="Role" class="form-control">
+            <option value="Admin">Admin</option>
+            <option value="Invigilator">Invigilator</option>
+        </select>
+    </div> *@
+
+    <div>
+        <span style="color:red">@ViewBag.Error</span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Login</button>
+</form>

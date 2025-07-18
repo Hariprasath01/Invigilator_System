@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Invigilator_System.DataAccess.Migrations
 {
     /// <inheritdoc />
-    public partial class InitialCreate : Migration
+    public partial class okayfine : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -19,11 +19,31 @@ namespace Invigilator_System.DataAccess.Migrations
                         .Annotation("SqlServer:Identity", "1, 1"),
                     FullName = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     Email = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    Phone = table.Column<string>(type: "nvarchar(15)", maxLength: 15, nullable: false)
+                    Phone = table.Column<string>(type: "nvarchar(15)", maxLength: 15, nullable: false),
+                    PasswordHash = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Position = table.Column<string>(type: "nvarchar(max)", nullable: false)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Invigilators", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Users",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    FullName = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Email = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    PasswordHash = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Role = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Position = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    InvigilatorId = table.Column<int>(type: "int", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Users", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
@@ -48,6 +68,8 @@ namespace Invigilator_System.DataAccess.Migrations
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
+                    UserId = table.Column<int>(type: "int", nullable: false),
+                    AvailableDate = table.Column<DateTime>(type: "datetime2", nullable: false),
                     Day = table.Column<int>(type: "int", nullable: false),
                     InvigilatorId = table.Column<int>(type: "int", nullable: false)
                 },
@@ -60,6 +82,12 @@ namespace Invigilator_System.DataAccess.Migrations
                         principalTable: "Invigilators",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_Availabilities_Users_UserId",
+                        column: x => x.UserId,
+                        principalTable: "Users",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
@@ -68,10 +96,11 @@ namespace Invigilator_System.DataAccess.Migrations
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    Date = table.Column<DateTime>(type: "datetime2", nullable: false),
                     InvigilatorId = table.Column<int>(type: "int", nullable: false),
                     VenueId = table.Column<int>(type: "int", nullable: false),
-                    Status = table.Column<int>(type: "int", nullable: false)
+                    Date = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    Status = table.Column<int>(type: "int", nullable: false),
+                    InvigilatorId1 = table.Column<int>(type: "int", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -82,6 +111,11 @@ namespace Invigilator_System.DataAccess.Migrations
                         principalTable: "Invigilators",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_Allocations_Invigilators_InvigilatorId1",
+                        column: x => x.InvigilatorId1,
+                        principalTable: "Invigilators",
+                        principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_Allocations_Venues_VenueId",
                         column: x => x.VenueId,
@@ -96,6 +130,11 @@ namespace Invigilator_System.DataAccess.Migrations
                 column: "InvigilatorId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_Allocations_InvigilatorId1",
+                table: "Allocations",
+                column: "InvigilatorId1");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Allocations_VenueId",
                 table: "Allocations",
                 column: "VenueId");
@@ -104,6 +143,11 @@ namespace Invigilator_System.DataAccess.Migrations
                 name: "IX_Availabilities_InvigilatorId",
                 table: "Availabilities",
                 column: "InvigilatorId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Availabilities_UserId",
+                table: "Availabilities",
+                column: "UserId");
         }
 
         /// <inheritdoc />
@@ -120,6 +164,9 @@ namespace Invigilator_System.DataAccess.Migrations
 
             migrationBuilder.DropTable(
                 name: "Invigilators");
+
+            migrationBuilder.DropTable(
+                name: "Users");
         }
     }
 }

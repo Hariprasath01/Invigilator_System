@@ -1,0 +1,31 @@
+﻿@using Invigilator_System.Domain.Model
+@model List<Allocation>
+
+<h2>My Allocations</h2>
+
+@if (!Model.Any())
+{
+    <p>No allocations found.</p>
+}
+else
+{
+    <table>
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Venue</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var alloc in Model)
+            {
+                <tr>
+                    <td>@alloc.Date.ToShortDateString()</td>
+                    <td>@alloc.Venue</td>
+                    <td>@alloc.Status</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

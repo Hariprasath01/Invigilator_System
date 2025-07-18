@@ -1,0 +1,35 @@
+﻿@{
+    ViewBag.Title = "Invigilator Dashboard";
+}
+
+<h2>Welcome, Invigilator!</h2>
+
+<h3>Your Availability</h3>
+@if (ViewBag.Availabilities.Count == 0)
+{
+    <p>You haven't submitted availability yet.</p>
+}
+else
+{
+    <ul>
+        @foreach (var item in ViewBag.Availabilities)
+        {
+            <li>@item.DayOfWeek</li>
+        }
+    </ul>
+}
+
+<h3>Your Approved Schedule</h3>
+@if (ViewBag.Allocations.Count == 0)
+{
+    <p>No allocations yet.</p>
+}
+else
+{
+    <ul>
+        @foreach (var item in ViewBag.Allocations)
+        {
+            <li>@item.ExamName - @item.ExamDate.ToShortDateString()</li>
+        }
+    </ul>
+}

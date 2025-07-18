@@ -1,0 +1,20 @@
+﻿@model List<DateTime>
+
+<h2>Your Availability</h2>
+
+<form asp-action="SetAvailability" method="post">
+    <label>Select Dates You’re Available:</label>
+    <input type="date" name="dates" multiple />
+    <button type="submit">Save</button>
+</form>
+
+@if (Model != null && Model.Any())
+{
+    <h3>Already Selected Dates:</h3>
+    <ul>
+        @foreach (var date in Model)
+        {
+            <li>@date.ToShortDateString()</li>
+        }
+    </ul>
+}

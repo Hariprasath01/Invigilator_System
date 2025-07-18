@@ -310,13 +310,13 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     // === Admin and Logout Links ===
-    const adminLink = document.getElementById('admin-portal-link');
-    if (adminLink) {
-        adminLink.addEventListener('click', function (e) {
-            e.preventDefault();
-            alert('Admin Portal functionality would be implemented here');
-        });
-    }
+    //const adminLink = document.getElementById('admin-portal-link');
+    //if (adminLink) {
+    //    adminLink.addEventListener('click', function (e) {
+    //        e.preventDefault();
+    //        alert('Admin Portal functionality would be implemented here');
+    //    });
+    //}
 
     const logoutLink = document.getElementById('logout-link');
     if (logoutLink) {

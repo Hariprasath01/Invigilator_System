@@ -1,11 +1,16 @@
 ﻿using Invigilator_System.Domain.Model;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Metadata.Builders;      
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+// Make sure Availability is here
 
 namespace Invigilator_System.DataAccess
 {
     public class ApplicationDbContext : DbContext
     {
+        public IEnumerable<object> Allocation;
+
+        public DbSet<User> Users { get; set; }
+
         public DbSet<Invigilator> Invigilators { get; set; }
         public DbSet<Availability> Availabilities { get; set; }
         public DbSet<Venue> Venues { get; set; }
@@ -37,12 +42,12 @@ namespace Invigilator_System.DataAccess
             modelBuilder.Entity<Availability>(entity =>
             {
                 entity.HasKey(a => a.Id);
-                entity.Property(a => a.Day)
+                entity.Property(a => a.AvailableDate)
                       .IsRequired();
             });
 
             // Venue
-            modelBuilder.Entity<Venue>(static entity =>
+            modelBuilder.Entity<Venue>( entity =>
             {
                 entity.HasKey(v => v.Id);
                 entity.Property(v => v.BlockName).IsRequired().HasMaxLength(50);
@@ -71,9 +76,9 @@ namespace Invigilator_System.DataAccess
                       .HasForeignKey(a => a.VenueId)
                       .OnDelete(DeleteBehavior.Restrict);
 
-                entity.Property(a => a.Status)
-                      .IsRequired();
+                entity.Property(a => a.Status).IsRequired();
             });
+
         }
     }
 }

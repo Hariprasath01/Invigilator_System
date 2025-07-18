@@ -13,7 +13,12 @@ namespace Invigilator_System.Domain.Model
         public string FullName { get; set; }
         public string Email { get; set; }
         public string Phone { get; set; }
-        public List<Availability> Availabilities { get; set; }
+        // ✅ Collection of availabilities
+        public string PasswordHash { get; set; }
+        public string Position { get; set; }
+        public ICollection<Availability> Availabilities { get; set; }
+        public ICollection<Allocation> Allocations { get; set; }
+
     }
 
 }
