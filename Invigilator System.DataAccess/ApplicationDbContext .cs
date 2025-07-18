@@ -1,6 +1,8 @@
 ﻿using Invigilator_System.Domain.Model;
+using Invigilator_System.ViewModels;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using System.Collections.Generic;
 // Make sure Availability is here
 
 namespace Invigilator_System.DataAccess
@@ -10,7 +12,9 @@ namespace Invigilator_System.DataAccess
         public IEnumerable<object> Allocation;
 
         public DbSet<User> Users { get; set; }
-
+        //public DbSet<CreateInvigilatorViewModel> CreateInvigilatorViewModel { get; set; }
+        //public DbSet<AdminInvigilatorCardViewModel> AdminInvigilatorCardViewModel { get; set; }
+        //public DbSet<LoginViewModel> LoginViewModel { get; set; }
         public DbSet<Invigilator> Invigilators { get; set; }
         public DbSet<Availability> Availabilities { get; set; }
         public DbSet<Venue> Venues { get; set; }

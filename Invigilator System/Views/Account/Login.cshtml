@@ -1,29 +1,73 @@
 ﻿@model Invigilator_System.Domain.Model.LoginViewModel
 
-<h2>Login</h2>
+@{
+    ViewData["Title"] = "Login";
+}
 
-<form asp-action="Login" method="post">
-    <div>
-        <label asp-for="Email">Email</label>
-        <input asp-for="Email" class="form-control" />
-    </div>
-    <div>
-        <label asp-for="Password">Password</label>
-        <input asp-for="Password" type="password" class="form-control" />
-    </div>
+<style>
+    .login-container {
+        max-width: 400px;
+        margin: 60px auto;
+        padding: 30px;
+        border-radius: 15px;
+        background-color: #f9f9f9;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+    }
 
-    @* Optional: if you want to let user choose role manually *@
-    @* <div>
-        <label asp-for="Role">Login As</label>
-        <select asp-for="Role" class="form-control">
-            <option value="Admin">Admin</option>
-            <option value="Invigilator">Invigilator</option>
-        </select>
-    </div> *@
+        .login-container h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-weight: 600;
+        }
 
-    <div>
-        <span style="color:red">@ViewBag.Error</span>
-    </div>
+    .form-group label {
+        font-weight: 500;
+    }
 
-    <button type="submit" class="btn btn-primary">Login</button>
-</form>
+    .form-control {
+        border-radius: 8px;
+    }
+
+    .btn-primary {
+        width: 100%;
+        border-radius: 8px;
+    }
+
+    .error-message {
+        color: red;
+        margin-top: 10px;
+        text-align: center;
+    }
+</style>
+
+<div class="login-container">
+    <h2>Login</h2>
+
+    <form asp-action="Login" method="post">
+        <div class="form-group mb-3">
+            <label asp-for="Email">Email</label>
+            <input asp-for="Email" class="form-control" />
+        </div>
+
+        <div class="form-group mb-3">
+            <label asp-for="Password">Password</label>
+            <input asp-for="Password" type="password" class="form-control" />
+        </div>
+
+        @* Uncomment if you want to let user choose role manually *@
+        @* <div class="form-group mb-3">
+            <label asp-for="Role">Login As</label>
+            <select asp-for="Role" class="form-control">
+                <option value="Admin">Admin</option>
+                <option value="Invigilator">Invigilator</option>
+            </select>
+        </div> *@
+
+        @if (!string.IsNullOrEmpty(ViewBag.Error as string))
+        {
+            <div class="error-message">@ViewBag.Error</div>
+        }
+
+        <button type="submit" class="btn btn-primary mt-3" style="text-align:center !important;">Login</button>
+    </form>
+</div>

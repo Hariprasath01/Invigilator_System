@@ -1,4 +1,5 @@
-﻿@* @using Invigilator_System.Domain.Model *@
+﻿@using Invigilator_System.Domain.Model
+@* @using Invigilator_System.Domain.Model *@
 <!-- Views/Allocation/Index.cshtml -->
 @* @model List<Allocation>
 
@@ -56,7 +57,7 @@
     ViewData["Title"] = "Allocation Dashboard";
     Layout = null; // If you're not using a layout
 }
-
+@model List<AdminInvigilatorCardViewModel>
 
 <!DOCTYPE html>
 <html lang="en">
@@ -319,6 +320,28 @@
                         </div>
                         <button class="btn btn-secondary">Edit Details</button>
                     </div>
+                    @foreach (var invigilator in Model)
+                    {
+                        <div class="invigilator-card">
+                            <div class="invigilator-header">
+                                <h3 class="invigilator-name">@invigilator.FullName</h3>
+                                <span class="status-badge status-active">@invigilator.Status</span>
+                            </div>
+                            <div class="invigilator-contact">
+                                <div class="contact-item">@invigilator.Email</div>
+                            </div>
+                            <div class="availability">
+                                <h4>Availability:</h4>
+                                <div class="availability-days">
+                                    @foreach (var day in invigilator.AvailableDays)
+                                    {
+                                        <span class="day-badge">@day.Substring(0, 3)</span>
+                                    }
+                                </div>
+                            </div>
+                            <button class="btn btn-secondary">Edit Details</button>
+                        </div>
+                    }
                 </div>
             </div>
 

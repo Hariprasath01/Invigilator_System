@@ -1,6 +1,8 @@
 ﻿using Invigilator_System.DataAccess;
 using Invigilator_System.Domain.Interface;
+using Invigilator_System.Domain.Model;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace Invigilator_System.Controllers
 {
@@ -17,6 +19,25 @@ namespace Invigilator_System.Controllers
 
 
         }
+        public async Task<IActionResult> Index()
+        {
+            var role = HttpContext.Session.GetString("Role");
+            if (role != "Admin")
+                return RedirectToAction("Login", "Account");
+
+            var invigilatorCards = await _context.Invigilators
+                .Include(i => i.Availabilities)
+                .Where(i => i.Availabilities.Any()) // Only those who submitted
+                .Select(i => new AdminInvigilatorCardViewModel
+                {
+                    FullName = i.FullName,
+                    Email = i.Email,
+                    Status = i.Availabilities.OrderByDescending(a => a.SubmittedDate).First().Status,
+                    AvailableDays = i.Availabilities.Select(a => a.Day.ToString()).ToList()
+                }).ToListAsync();
+
+            return View(invigilatorCards); // Create view with cards
+        }
 
 
         //public async Task<IActionResult> GenerateDraft()
@@ -31,17 +52,17 @@ namespace Invigilator_System.Controllers
             await _allocationService.PublishAllocationAsync(id);
             return RedirectToAction("Index");
         }
-        public async Task<IActionResult> Index()
-        {
-            var userId = HttpContext.Session.GetInt32("UserId");
-            if (userId == null)
-            {
-                return RedirectToAction("Login", "Account");
-            }
+        //public async Task<IActionResult> Index()
+        //{
+        //    var userId = HttpContext.Session.GetInt32("UserId");
+        //    if (userId == null)
+        //    {
+        //        return RedirectToAction("Login", "Account");
+        //    }
 
-            var allocations = await _allocationService.GetAllocationsForInvigilatorAsync(userId.Value);
-            return View(allocations);
-        }
+        //    var allocations = await _allocationService.GetAllocationsForInvigilatorAsync(userId.Value);
+        //    return View(allocations);
+        //}
 
 
 

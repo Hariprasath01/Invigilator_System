@@ -19,7 +19,8 @@ namespace Invigilator_System.ViewModels
         [Required]
         public string PlainPassword { get; set; }
 
-        
+        public List<string> AvailableDays { get; set; } = new List<string>();
+
         public string Status { get; set; }
 
         public DateTime? SubmittedDate { get; set; }
